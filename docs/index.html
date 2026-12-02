@@ -2,150 +2,269 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Note Save</title>
-<meta name="theme-color" content="#4b3bc9">
-<meta property="og:title" content="Note Save">
-<meta property="og:description" content="Notes, files and chat in one place.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Note Save - Public notes</title>
+<meta name="description" content="Read public Note Save notes in your browser.">
 <style>
-:root{--pri:#6c5ce7;--pri2:#8e6cf6;--deep:#3b2fa8;--bg:#f4f3ff;--card:rgba(255,255,255,.82);--txt:#1f2340;--sub:#6b7090;--line:rgba(108,92,231,.16);--chip:#eeebff;--ok:#16a34a;--bad:#e5484d}
-@media (prefers-color-scheme:dark){:root{--bg:#0e0f22;--card:rgba(28,30,58,.78);--txt:#f1f2fa;--sub:#a3a8cc;--line:rgba(160,150,255,.18);--chip:#2a2d57}}
+:root{--bg:#f6f7fb;--card:#fff;--txt:#171a28;--sub:#6e738c;--line:#e6e8f2;--pri:#5b4bdb;--pri2:#8a7bff;--chip:#eeecff;--panel:#fff}
+:root[data-theme=dark]{--bg:#0f1017;--card:#181a27;--txt:#eceefa;--sub:#9a9fba;--line:#272a3e;--chip:#272a52;--panel:#181a27;--pri:#9c8fff}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(160deg,#241a7a 0%,#4b3bc9 55%,#7b5cf0 100%)}
-.bg i{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;animation:float 16s ease-in-out infinite}
-.bg i:nth-child(1){width:46vmax;height:46vmax;background:#ff7ad9;left:-12vmax;top:-10vmax}
-.bg i:nth-child(2){width:40vmax;height:40vmax;background:#5eead4;right:-10vmax;top:18vh;animation-delay:-5s}
-.bg i:nth-child(3){width:44vmax;height:44vmax;background:#60a5fa;left:20vw;bottom:-18vmax;animation-delay:-9s}
-@keyframes float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(4vmax,-3vmax) scale(1.12)}}
-header{display:flex;align-items:center;gap:12px;padding:calc(18px + env(safe-area-inset-top)) 20px 8px;max-width:760px;margin:0 auto}
-.logo{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45);display:grid;place-items:center;backdrop-filter:blur(8px);font-size:22px}
-header b{color:#fff;font-size:20px;letter-spacing:.3px}
-main{max-width:760px;margin:0 auto;padding:12px 16px 60px}
-.card{background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:26px;padding:24px;box-shadow:0 18px 50px rgba(20,10,80,.28);animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
-@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
-h1{margin:0 0 6px;font-size:26px;line-height:1.2;word-break:break-word}
-.meta{display:flex;align-items:center;gap:10px;margin:14px 0 18px;color:var(--sub);font-size:13px}
-.av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;display:grid;place-items:center;font-weight:700;overflow:hidden;flex:none}
-.av img{width:100%;height:100%;object-fit:cover}
-.meta .n{color:var(--txt);font-weight:700;font-size:14px}
-.body{white-space:pre-wrap;word-break:break-word;font-size:17px;line-height:1.65}
-.chip{display:inline-block;background:var(--chip);color:var(--pri);font-weight:700;font-size:14px;padding:2px 10px;border-radius:12px;text-decoration:none;margin:0 2px}
-.pill{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:12px;background:var(--chip);color:var(--pri)}
-.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
-.btn{flex:1 1 180px;display:flex;align-items:center;justify-content:center;gap:8px;padding:15px 18px;border-radius:16px;font-weight:700;font-size:15px;text-decoration:none;border:0;cursor:pointer;font-family:inherit;transition:transform .15s,box-shadow .2s}
-.btn:active{transform:scale(.97)}
-.btn.p{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;box-shadow:0 8px 22px rgba(108,92,231,.45)}
-.btn.p:hover{box-shadow:0 12px 28px rgba(108,92,231,.6)}
-.btn.s{background:var(--chip);color:var(--pri)}
-.hero{text-align:center;padding:10px 0 4px}
-.hero .big{font-size:54px}
-.hero p{color:var(--sub);margin:6px 0 0;line-height:1.55}
-.lock{text-align:center;padding:10px 4px}
-.lock .big{font-size:48px}
-.lock h2{margin:8px 0 4px}
-.lock p{color:var(--sub);margin:0;line-height:1.55}
-.sk{height:16px;border-radius:8px;margin:12px 0;background:linear-gradient(90deg,var(--chip) 25%,rgba(255,255,255,.5) 37%,var(--chip) 63%);background-size:400% 100%;animation:sh 1.3s ease infinite}
-@keyframes sh{0%{background-position:100% 50%}100%{background-position:0 50%}}
-.foot{text-align:center;color:rgba(255,255,255,.75);font-size:12px;margin-top:22px}
-.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(30px);background:#1f2340;color:#fff;padding:10px 18px;border-radius:14px;font-size:14px;opacity:0;transition:.3s;pointer-events:none}
-.toast.on{opacity:1;transform:translateX(-50%)}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:10px;height:60px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;color:var(--txt);text-decoration:none;flex:1;letter-spacing:-.2px}
+.logo i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--pri),var(--pri2));display:inline-block}
+button,.btn{border:0;border-radius:12px;padding:10px 16px;font:600 14px/1 inherit;cursor:pointer;background:var(--chip);color:var(--pri);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .1s}
+button:active,.btn:active{transform:scale(.97)}
+.btn.pri,button.pri{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;box-shadow:0 6px 16px -6px var(--pri)}
+button.ghost{background:transparent;color:var(--sub);padding:10px}
+.hero{padding:34px 0 8px}
+.hero h1{margin:0 0 6px;font-size:30px;letter-spacing:-.8px;line-height:1.15}
+.hero p{margin:0;color:var(--sub)}
+.search{display:flex;gap:8px;margin:18px 0 6px}
+.search input{flex:1;border:1px solid var(--line);border-radius:14px;padding:13px 15px;font:inherit;font-size:15px;background:var(--card);color:var(--txt);outline:0}
+.search input:focus{border-color:var(--pri)}
+.filters{display:flex;gap:8px;margin:14px 0;overflow-x:auto;scrollbar-width:none}
+.filters button{background:var(--card);border:1px solid var(--line);color:var(--sub);white-space:nowrap;padding:8px 14px;border-radius:20px;font-weight:600}
+.filters button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.sub{color:var(--sub);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.av{width:40px;height:40px;border-radius:50%;background:var(--chip);object-fit:cover;flex:none}
+a.item{display:block;color:inherit;text-decoration:none;transition:transform .15s}a.item:hover{transform:translateY(-2px)}
+.item h3{margin:0 0 4px;font-size:17px;letter-spacing:-.2px}
+.item p{margin:0;color:var(--sub);font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.plain{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:12px 0}
+.plain .panel{background:transparent}
+/* ===== note cards: metal frame + note panel ===== */
+.metal{position:relative;border-radius:22px;padding:6px;overflow:hidden;margin:12px 0}
+.metal::before,.metal::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit}
+.metal.silver{background:linear-gradient(135deg,#fff,#c9d0da 20%,#f3f5f8 40%,#aeb6c3 60%,#eff2f6 80%,#c0c7d2);box-shadow:0 0 0 2px #8c95a3 inset}
+.metal.gold{background:linear-gradient(135deg,#fff1a0,#e9b93a 20%,#ffe27a 40%,#c8901a 60%,#ffe9a0 80%,#d9a52b);box-shadow:0 0 0 2px #b07c10 inset}
+.metal.diamond{background:linear-gradient(135deg,#d9faff,#7fdbf5 20%,#e6f8ff 40%,#4fb6e8 60%,#cde9ff 80%,#8ec9f2);box-shadow:0 0 0 2px #3aa0d8 inset,0 0 26px rgba(79,182,232,.55)}
+.metal::before{background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.95) 50%,transparent 65%);background-size:300% 100%;background-position:150% 0;animation:sweep 4.2s linear infinite;opacity:.35}
+.metal.gold::before{animation-duration:3.4s;opacity:.65}
+.metal.diamond::before{animation-duration:2.6s;opacity:.95}
+.metal.diamond::after{background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.8) 50%,transparent 60%);background-size:300% 100%;animation:sweep 2.6s linear infinite 1.3s;opacity:.7}
+@keyframes sweep{0%{background-position:150% 0}55%,100%{background-position:-50% 0}}
+.spark{position:absolute;width:14px;height:14px;pointer-events:none;background:radial-gradient(circle,#fff 0,rgba(255,255,255,0) 70%);animation:tw 2.4s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.4)}}
+.panel{position:relative;background:var(--panel);border-radius:16px;padding:16px}
+.metal.silver .panel{background:#f2f4f8}.metal.gold .panel{background:#fff8dc}.metal.diamond .panel{background:#eaf9ff}
+:root[data-theme=dark] .metal.silver .panel{background:#2e333c}
+:root[data-theme=dark] .metal.gold .panel{background:#3a3214}
+:root[data-theme=dark] .metal.diamond .panel{background:#16384a}
+.pill{display:inline-block;border-radius:12px;padding:2px 10px;font-size:11px;font-weight:700;color:#1b1f2a;border:1px solid #8c95a3;background:linear-gradient(135deg,#fff,#aeb6c3)}
+.pill.gold{background:linear-gradient(135deg,#fff1a0,#c8901a);border-color:#b07c10}.pill.diamond{background:linear-gradient(135deg,#d9faff,#4fb6e8);border-color:#3aa0d8}
+h2.t{margin:0 0 8px;font-size:26px;letter-spacing:-.5px;line-height:1.2}
+.body{white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere;font-size:17px}
+.m{display:inline-block;background:var(--chip);color:var(--pri);border-radius:8px;padding:0 8px;font-weight:600;text-decoration:none;white-space:normal}
+.blk{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;white-space:normal}
+.blk .ic{width:52px;height:52px;border-radius:14px;background:var(--chip);color:var(--pri);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex:none}
+.blk .tx{flex:1;min-width:140px}.blk b{display:block}
+.blk .acts{display:flex;gap:8px;flex-wrap:wrap}.blk .acts .btn{padding:9px 13px;font-size:13px}
+.get{margin:26px 0;text-align:center;padding:24px 18px;border-radius:22px;background:linear-gradient(135deg,#3b2fa8,#7a6cff);color:#fff}
+.get h3{margin:0 0 4px;font-size:19px}.get p{margin:0 0 14px;opacity:.85;font-size:14px}
+.get .btn{background:#fff;color:#3b2fa8;margin:3px}.get .btn.o{background:rgba(255,255,255,.18);color:#fff}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1c1f2e;color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;z-index:9;display:none;max-width:90vw}
+footer{padding:26px 16px 40px;text-align:center}
+@media print{nav,.get,.noprint{display:none}}
 </style>
 </head>
 <body>
-<div class="bg"><i></i><i></i><i></i></div>
-<header><div class="logo">✎</div><b>Note Save</b></header>
-<main><div class="card" id="card"><div class="sk" style="width:60%;height:26px"></div><div class="sk"></div><div class="sk" style="width:85%"></div><div class="sk" style="width:70%"></div></div>
-<div class="foot">Notes · Files · Chat — all in one place</div></main>
+<nav><div class="wrap"><a class="logo" href="./"><i></i>Note Save</a><button class="ghost" id="th" title="Theme">&#9680;</button><a class="btn pri dlapp" href="#" target="_blank" rel="noopener">Download app</a></div></nav>
+<main class="wrap" id="main"></main>
+<footer class="sub">Only <b>public</b> notes are shown here. Everything else opens in the app.</footer>
 <div class="toast" id="toast"></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getDatabase,ref,get,query,orderByChild,equalTo,limitToLast} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+const FB={
+  apiKey:"AIzaSyDP6_nRt4xMjoL_6Y3db5PNRx61F1pZjmQ",
+  authDomain:"noteapp-1ad69.firebaseapp.com",
+  databaseURL:"https://noteapp-1ad69-default-rtdb.firebaseio.com",
+  projectId:"noteapp-1ad69",
+  storageBucket:"noteapp-1ad69.appspot.com",
+  messagingSenderId:"33056669455",
+  appId:"1:33056669455:web:bd90910bb1b8d7449a487a"
+};
+window.fbReady=(async()=>{
+  const app=initializeApp(FB);
+  await signInAnonymously(getAuth(app));
+  const d=getDatabase(app);
+  return {
+    get:async p=>(await get(ref(d,p))).val(),
+    publicList:async p=>(await get(query(ref(d,p),orderByChild("list"),equalTo("public"),limitToLast(60)))).val()
+  };
+})();
+</script>
 <script>
-/* ====== SETTINGS - edit these ====== */
-var DB   = "https://noteapp-1ad69-default-rtdb.firebaseio.com";   // Firebase Realtime Database
-var APK  = "https://www.mediafire.com/file/pu6px19kutexg2h/Note_Save_With_Email_1.0.apk/file";                           // <- paste your MediaFire APK link here
-var PKG  = "Note.Save.With.Email";
-/* =================================== */
+/* ======================= SETTINGS ======================= */
+var SITE="https://saurabh936904-beep.github.io";
+var APP_DOWNLOAD="https://www.mediafire.com/file/pu6px19kutexg2h/Note_Save_With_Email_1.0.apk/file";
+var ROOT="v2";
+/* ======================================================== */
+var $=function(s){return document.querySelector(s)};
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var store={get:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+document.documentElement.dataset.theme=store.get("theme",matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");
+$("#th").onclick=function(){var t=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=t;store.set("theme",t)};
+document.querySelectorAll(".dlapp").forEach(function(a){a.href=APP_DOWNLOAD});
+function toast(m){var t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){t.style.display="none"},3200)}
 
-var card = document.getElementById("card");
-var android = /Android/i.test(navigator.userAgent);
-function el(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; }
-function toast(t){ var x=document.getElementById("toast"); x.textContent=t; x.className="toast on"; setTimeout(function(){x.className="toast";},1800); }
-function appLink(){ return "intent://"+location.host+location.pathname+location.search+"#Intent;scheme=https;package="+PKG+";end"; }
-function btn(label, cls, href, fn){ var a=el("a","btn "+cls,label); if(href) a.href=href; if(fn) a.addEventListener("click",function(e){e.preventDefault();fn();}); return a; }
-function actions(extra){
-  var d=el("div","actions");
-  if(android) d.appendChild(btn("🚀  Open in app","p",appLink()));
-  d.appendChild(btn("⬇  Download app","s",APK));
-  if(extra) for(var i=0;i<extra.length;i++) d.appendChild(extra[i]);
-  return d;
-}
-function ago(ts){ if(!ts) return ""; var s=Math.floor((Date.now()-ts)/1000); if(s<60)return"just now"; if(s<3600)return Math.floor(s/60)+" min ago"; if(s<86400)return Math.floor(s/3600)+" h ago"; if(s<2592000)return Math.floor(s/86400)+" d ago"; return new Date(ts).toLocaleDateString(); }
-function get(path){ return fetch(DB+"/"+path+".json").then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }); }
+/* Open in app: try the app link, if the app is not installed the page stays visible -> offer the download */
+function appLink(kind,key){return "notesave://"+kind+"/"+encodeURIComponent(key)}
+document.addEventListener("click",function(e){
+  var a=e.target.closest("[data-open]");if(!a)return;
+  e.preventDefault();
+  var hid=false,f=function(){if(document.hidden)hid=true};document.addEventListener("visibilitychange",f);
+  location.href=a.getAttribute("data-open");
+  setTimeout(function(){document.removeEventListener("visibilitychange",f);if(!hid)toast("App not found. Tap Download app to install it.")},1600);
+});
+function openBtn(kind,key,cls){return '<a class="btn '+(cls||"")+'" href="#" data-open="'+esc(appLink(kind,key))+'">Open app</a>'}
+function dlBtn(cls){return '<a class="btn '+(cls||"")+'" href="'+esc(APP_DOWNLOAD)+'" target="_blank" rel="noopener">Download app</a>'}
 
-function landing(emoji, title, text){
-  card.replaceChildren();
-  var h=el("div","hero"); h.appendChild(el("div","big",emoji)); h.appendChild(el("h1","",title)); h.appendChild(el("p","",text)); card.appendChild(h);
-  card.appendChild(actions());
-}
-function locked(title, text){
-  card.replaceChildren();
-  var h=el("div","lock"); h.appendChild(el("div","big","🔒")); h.appendChild(el("h2","",title)); h.appendChild(el("p","",text)); card.appendChild(h);
-  card.appendChild(actions());
-}
-
-/* text with @file_ / @note_ / @username turned into chips (safe: only textContent) */
-function rich(parent, text){
-  var re=/(@file_[A-Z0-9]{6}|@note_[A-Z0-9]{6}|@[a-z0-9_]{3,20})/g, last=0, m;
-  while((m=re.exec(text))){
-    if(m.index>last) parent.appendChild(document.createTextNode(text.slice(last,m.index)));
-    var t=m[0], a;
-    if(t.indexOf("@file_")===0){ a=el("span","chip","📎 file · open in app"); }
-    else if(t.indexOf("@note_")===0){ a=el("a","chip","📝 note"); a.href="/n/"+encodeURIComponent(t); (function(node,id){ get("v2/items/"+encodeURIComponent(id)+"/title").then(function(v){ if(v) node.textContent="📝 "+v; }).catch(function(){}); })(a,t); }
-    else { a=el("a","chip","👤 "+t); a.href="/u/"+encodeURIComponent(t); }
-    parent.appendChild(a);
-    last=m.index+t.length;
-  }
-  if(last<text.length) parent.appendChild(document.createTextNode(text.slice(last)));
+/* ---------- database ---------- */
+function fbWait(){return window.fbReady?window.fbReady:new Promise(function(r){setTimeout(function(){r(fbWait())},60)})}
+function wrap(p){return p.catch(function(e){if(e&&/permission|denied/i.test(String(e.message||e.code)))throw new Error("denied");throw e})}
+function db(path){return fbWait().then(function(f){return wrap(f.get(ROOT+"/"+path))})}
+var cache={};
+function cached(path){if(!cache[path])cache[path]=db(path).catch(function(e){return e.message==="denied"?{__denied:true}:null});return cache[path]}
+function getItem(id){return cached("items/"+encodeURIComponent(id))}
+function getFile(key){return cached("files/"+encodeURIComponent(key))}
+function getUserByName(n){return cached("usernames/"+encodeURIComponent(String(n).replace(/^@/,"").toLowerCase())).then(function(u){return u&&u.__denied?"__denied":(typeof u==="string"?u:"")})}
+function getUser(uid){
+  if(!uid)return Promise.resolve({});
+  var f=["name","username","photo"];
+  return Promise.all(f.map(function(k){return cached("users/"+uid+"/"+k)})).then(function(v){var o={uid:uid};f.forEach(function(k,i){o[k]=typeof v[i]==="string"?v[i]:""});return o});
 }
 
+/* ---------- mentions: $ + letter + @ + name (space before, ends at whitespace) ---------- */
+var TOKEN=/(?<!\S)\$([A-Za-z0])@(\S+)/g,LETTERS="abcdefg";
+function modeOf(c){return c==="0"?"off":(c===c.toUpperCase()?"pro":"on")}
+function syntaxOk(l){return l==="0"||LETTERS.indexOf(l.toLowerCase())>=0}
+function resolve(letter,name){
+  var l=letter==="0"?"a":letter.toLowerCase(),all=l==="a";
+  if((all||l==="b")&&/^file_/.test(name))return getFile("@"+name).then(function(f){return f&&!f.__denied&&!f.del?{kind:"file",key:"@"+name,obj:f}:(f&&f.__denied?{kind:"file",key:"@"+name,locked:true}:null)});
+  if((all||l==="c")&&/^note_/.test(name))return getItem("@"+name).then(function(n){return n&&!n.__denied&&!n.del?{kind:"note",key:"@"+name,obj:n}:(n&&n.__denied?{kind:"note",key:"@"+name,locked:true}:null)});
+  if(l==="b"||l==="c")return Promise.resolve(null);
+  if(l==="e"||l==="f"||l==="g"||(all&&(/@/.test(name)||/^\+?[0-9 \-]{6,20}$/.test(name))))return Promise.resolve({kind:"app",key:name,name:name});
+  return getUserByName(name).then(function(uid){return uid==="__denied"?{kind:"user",key:name,locked:true,name:name}:(uid?getUser(uid).then(function(u){return{kind:"user",key:uid,obj:u}}):null)});
+}
+function size(n){n=+n||0;var u=["B","KB","MB","GB"],i=0;while(n>=1024&&i<3){n/=1024;i++}return (i?n.toFixed(1):n)+" "+u[i]}
+function kindOf(f){var n=(f.name||"").toLowerCase();return /\.(apk|xapk|apks)$/.test(n)?"APK":/\.(png|jpe?g|gif|webp|bmp)$/.test(n)?"IMG":/\.(mp4|mkv|webm|mov|3gp)$/.test(n)?"VID":/\.(mp3|m4a|wav|ogg|aac|flac)$/.test(n)?"AUD":/\.(txt|json|xml|md|csv|log)$/.test(n)?"TXT":(n.split(".").pop()||"FILE").slice(0,4).toUpperCase()}
+function appKind(r){return r.kind==="app"?"user":r.kind}
+/* On mention = chip */
+function chipHtml(r){
+  if(r.kind==="app"||r.locked)return '<a class="m" href="#" data-open="'+esc(appLink(appKind(r),r.key))+'">Open in app</a>';
+  if(r.kind==="file")return '<a class="m" href="#" data-open="'+esc(appLink("file",r.key))+'">'+esc(r.obj.name||"file")+(r.obj.size?" · "+size(r.obj.size):"")+'</a>';
+  if(r.kind==="note")return '<a class="m" href="?n='+encodeURIComponent(r.key)+'">'+esc(r.obj.title||"Untitled")+'</a>';
+  return '<span class="m">'+esc(r.obj.name||r.obj.username||"user")+(r.obj.username?" @"+esc(r.obj.username):"")+'</span>';
+}
+/* Premium mention = block with Open app + Download app */
+function blockHtml(r){
+  var ic="APP",t="Open this in the app",s=esc(r.name||"");
+  if(!r.locked&&r.kind==="file"){var f=r.obj;ic=kindOf(f);t=esc(f.label||f.name||"file");s=esc(f.name||"")+" · "+size(f.size)+(f.pkg?" · "+esc(f.pkg):"")+(f.vname?" · v"+esc(f.vname):"")}
+  else if(!r.locked&&r.kind==="note"){var n=r.obj;return '<div class="blk"><div class="ic">NOTE</div><div class="tx"><b>'+esc(n.title||"Untitled")+'</b><span class="sub">'+esc((n.body||"").replace(/\$[A-Za-z0]@(\S+)/g,"@$1").slice(0,90))+'</span></div><div class="acts"><a class="btn pri" href="?n='+encodeURIComponent(r.key)+'">Read</a>'+openBtn("note",r.key)+'</div></div>'}
+  else if(!r.locked&&r.kind==="user"){var u=r.obj;ic=u.photo?"":"USER";t=esc(u.name||u.username);s="@"+esc(u.username||"")}
+  return '<div class="blk"><div class="ic">'+ic+'</div><div class="tx"><b>'+t+'</b><span class="sub">'+s+'</span></div><div class="acts">'+openBtn(appKind(r),r.key)+dlBtn("pri")+'</div></div>';
+}
+function renderText(text,selfId){
+  var toks=[],m;TOKEN.lastIndex=0;
+  while((m=TOKEN.exec(text)))toks.push({s:m.index,e:m.index+m[0].length,l:m[1],n:m[2],raw:m[0]});
+  return Promise.all(toks.map(function(t){return syntaxOk(t.l)?resolve(t.l,t.n):Promise.resolve(undefined)})).then(function(res){
+    var out="",last=0;
+    toks.forEach(function(t,i){
+      out+=esc(text.slice(last,t.s));last=t.e;
+      var r=res[i];
+      if(r===undefined){out+=esc(t.raw);return}
+      if(!r){out+=esc("@"+t.n);return}
+      if(modeOf(t.l)==="off"){out+=esc("@"+t.n);return}
+      if(out.slice(-1)===" ")out=out.slice(0,-1);
+      if(text.charAt(last)===" ")last++;
+      if(modeOf(t.l)==="pro"&&r.key!==selfId)out+="</span>"+blockHtml(r)+'<span style="white-space:pre-wrap">';
+      else out+=chipHtml(r);
+    });
+    out+=esc(text.slice(last));
+    return '<span style="white-space:pre-wrap">'+out+"</span>";
+  });
+}
+function plainText(t){return String(t||"").replace(/\$[A-Za-z0]@(\S+)/g,"@$1").replace(/\s+/g," ").trim()}
+
+/* ---------- cards ---------- */
+function cardOf(it){var c=it.card;return(c==="silver"||c==="gold"||c==="diamond")?c:(it.gold===true?"gold":"none")}
+function sparks(){var h="";[[10,18],[84,12],[28,86],[72,78],[50,30],[92,84],[6,70],[60,10]].forEach(function(p,i){h+='<i class="spark" style="left:'+p[0]+'%;top:'+p[1]+'%;animation-delay:'+(i*.37)+'s"></i>'});return h}
+function pill(c){return c==="none"?"":'<span class="pill '+c+'">'+c[0].toUpperCase()+c.slice(1)+'</span>'}
+function framed(c,inner,tag,href){
+  var o=href?'<a class="item" href="'+href+'">':'',e=href?'</a>':'';
+  if(c==="none")return o+'<div class="plain">'+inner+'</div>'+e;
+  return o+'<div class="metal '+c+'">'+(c==="silver"?"":sparks())+inner+'</div>'+e;
+}
+
+/* ---------- pages ---------- */
+function getApp(){return '<div class="get"><h3>Get the Note Save app</h3><p>Private notes, files, chat, cards and more.</p>'+dlBtn()+'<a class="btn o" href="#" data-open="'+esc(appLink("home",""))+'">Open app</a></div>'}
+var filter="all",notes=[];
+function listHtml(){
+  var l=notes.filter(function(n){return filter==="all"||n.c===filter});
+  if(!l.length)return '<div class="card sub" style="text-align:center">No public notes here yet.</div>';
+  return l.map(function(n){
+    var inner='<div class="panel"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><h3 style="flex:1">'+esc(n.title||"Untitled")+'</h3>'+pill(n.c)+'</div><p>'+esc(plainText(n.body).slice(0,160))+'</p><div class="sub" style="margin-top:8px">'+(n.ts?new Date(n.ts).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}):"")+'</div></div>';
+    return framed(n.c,inner,"","?n="+encodeURIComponent(n.id));
+  }).join("");
+}
+function home(){
+  var m=$("#main");document.title="Note Save - Public notes";
+  m.innerHTML='<div class="hero"><h1>Public notes</h1><p>Read notes shared with everyone. Open a link or browse below.</p></div>'+
+   '<form class="search" id="f"><input id="q" placeholder="Paste a note link or id (note_AB12CD)" autocomplete="off"><button class="pri" type="submit">Open</button></form>'+
+   '<div class="filters" id="flt">'+[["all","All"],["silver","Silver"],["gold","Gold"],["diamond","Diamond"],["none","Normal"]].map(function(x){return '<button data-c="'+x[0]+'"'+(filter===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join("")+'</div>'+
+   '<div id="lst"><div class="card sub">Loading...</div></div>'+getApp();
+  $("#f").onsubmit=function(e){e.preventDefault();var n=normId($("#q").value);if(n)location.search="?n="+encodeURIComponent(n);else toast("That is not a note id")};
+  $("#flt").onclick=function(e){var c=e.target.dataset.c;if(!c)return;filter=c;[].forEach.call($("#flt").children,function(b){b.classList.toggle("on",b.dataset.c===c)});$("#lst").innerHTML=listHtml()};
+  fbWait().then(function(f){return wrap(f.publicList(ROOT+"/items"))}).then(function(v){
+    notes=[];Object.keys(v||{}).forEach(function(k){var it=v[k];if(it&&!it.del&&it.vis==="public"&&it.mention==="public")notes.push({id:k,title:it.title,body:it.body,ts:it.ts,c:cardOf(it)})});
+    var rank={diamond:0,gold:1,silver:2,none:3};
+    notes.sort(function(a,b){return (b.ts||0)-(a.ts||0)});
+    $("#lst").innerHTML=listHtml();
+  }).catch(function(){$("#lst").innerHTML='<div class="card"><b>Could not load the list</b><p class="sub">Open a note by its link or id above.</p></div>'});
+}
+function normId(s){
+  s=String(s||"").trim();var m=s.match(/@?note_([A-Z0-9]{6})/i);if(m)return"@note_"+m[1].toUpperCase();
+  if(/^[A-Z0-9]{6}$/i.test(s))return"@note_"+s.toUpperCase();
+  return"";
+}
+function normFile(s){var m=String(s||"").match(/@?file_([A-Z0-9]{6})/i);return m?"@file_"+m[1].toUpperCase():""}
+function back(){return '<p class="noprint" style="margin:18px 0 0"><a class="btn" href="./">&larr; All notes</a></p>'}
 function showNote(id){
-  get("v2/items/"+encodeURIComponent(id)).then(function(n){
-    if(!n || n.del) return locked("Note not available","This note was removed, or it is not public. Open the app to see notes shared with you.");
-    if(n.vis!=="public") return locked("This note is not public","Only people it is shared with can open it. Open the app and sign in.");
-    if(n.pass) return locked("Password protected","This note needs a password. Open it in the app.");
-    card.replaceChildren();
-    card.appendChild(el("h1","",n.title||"Untitled"));
-    var meta=el("div","meta"), av=el("div","av","N"), who=el("div"), nm=el("div","n","…");
-    who.appendChild(nm); who.appendChild(el("div","",ago(n.ts))); meta.appendChild(av); meta.appendChild(who);
-    meta.appendChild(el("span","pill","🌐 Public"));
-    card.appendChild(meta);
-    var b=el("div","body"); rich(b, n.body||""); card.appendChild(b);
-    var cp=btn("🔗  Copy link","s",null,function(){ if(navigator.clipboard){navigator.clipboard.writeText(location.href).then(function(){toast("Link copied");});} });
-    var ex=[cp];
-    if(navigator.share) ex.push(btn("⤴  Share","s",null,function(){ navigator.share({title:n.title||"Note",url:location.href}).catch(function(){}); }));
-    card.appendChild(actions(ex));
-    document.title=(n.title||"Note")+" · Note Save";
-    if(n.owner){
-      get("v2/users/"+encodeURIComponent(n.owner)).then(function(u){ if(!u) return; }).catch(function(){});
-      get("v2/users/"+encodeURIComponent(n.owner)+"/name").then(function(v){ if(v){ nm.textContent=v; if(av.firstChild) av.firstChild.textContent=v.charAt(0).toUpperCase(); } }).catch(function(){});
-      get("v2/users/"+encodeURIComponent(n.owner)+"/photo").then(function(p){ if(p && /^https?:/.test(p)){ var im=new Image(); im.onload=function(){ av.replaceChildren(im); }; im.src=p; } }).catch(function(){});
-    }
-  }).catch(function(){ locked("Note not available","This note is private or was removed. Open the app and sign in to see it."); });
+  var m=$("#main");m.innerHTML=back()+'<div class="card sub">Loading...</div>';
+  getItem(id).then(function(it){
+    if(it&&it.__denied||it&&it.vis&&it.vis!=="public")return m.innerHTML=back()+'<div class="card"><b>This note is not public</b><p class="sub">Only public notes can be read here. Open it in the app.</p><div class="row">'+openBtn("note",id,"pri")+dlBtn()+'</div></div>';
+    if(!it||it.del)return m.innerHTML=back()+'<div class="card"><b>Note not found</b><p class="sub">'+esc(id)+'</p></div>'+getApp();
+    return Promise.all([getUser(it.owner),renderText(it.body||"",id)]).then(function(v){
+      var u=v[0],c=cardOf(it),link=SITE+"/?n="+encodeURIComponent(id);
+      var head='<div class="row" style="margin-bottom:10px">'+(u.photo?'<img class="av" src="'+esc(u.photo)+'" alt="">':'<div class="av"></div>')+'<div style="flex:1"><b>'+esc(u.name||u.username||"Note Save user")+'</b><div class="sub">'+(u.username?"@"+esc(u.username)+" · ":"")+(it.ts?new Date(it.ts).toLocaleString():"")+'</div></div>'+pill(c)+'</div>';
+      var inner='<div class="panel">'+head+'<h2 class="t">'+esc(it.title||"Untitled")+'</h2><div class="body">'+v[1]+'</div></div>';
+      m.innerHTML=back()+framed(c,inner)+'<div class="row noprint"><button class="pri" id="cp">Copy link</button><button id="sh">Share</button>'+openBtn("note",id)+'</div>'+getApp();
+      document.title=(it.title||"Note")+" - Note Save";
+      $("#cp").onclick=function(){navigator.clipboard&&navigator.clipboard.writeText(link);toast("Link copied")};
+      $("#sh").onclick=function(){navigator.share?navigator.share({title:it.title||"Note",url:link}):(navigator.clipboard&&navigator.clipboard.writeText(link),toast("Link copied"))};
+    });
+  }).catch(function(){m.innerHTML=back()+'<div class="card"><b>Could not load</b><p class="sub">Check your internet and try again.</p></div>'});
 }
-
-(function route(){
-  var seg=location.pathname.replace(/^\/+|\/+$/g,"").split("/").filter(Boolean).map(function(s){ try{return decodeURIComponent(s);}catch(e){return s;} });
-  if(!seg.length) return landing("📝","Note Save","Write notes, share files and chat — public notes can be opened right here.");
-  var type=seg[0].toLowerCase(), val=seg[1];
-  if(seg.length===1){ val=seg[0]; type = /^@note_/.test(val)?"n" : /^@file_/.test(val)?"f" : "u"; }
-  if(type==="n"||type==="note") return val ? showNote(val) : landing("📝","Note Save","This link is not valid.");
-  if(type==="f"||type==="file") return landing("📎","A file was shared with you","Files open inside the app. Open the app to preview or download it.");
-  if(type==="u"||type==="user"||type==="profile"){
-    var q=val||""; landing("👤", q||"Profile","Open this profile in the Note Save app.");
-    return;
-  }
-  if(type==="c"||type==="chat") return landing("💬","Chat on Note Save","Open the app to start this chat"+(new URLSearchParams(location.search).get("t")?" — your message is already filled in.":"."));
-  landing("📝","Note Save","This link is not valid.");
+function showFile(key){
+  var m=$("#main");m.innerHTML=back()+'<div class="card sub">Loading...</div>';
+  getFile(key).then(function(f){
+    if(!f||f.__denied)return m.innerHTML=back()+'<div class="card"><b>'+(f?"This file is not public":"File not found")+'</b><div class="row" style="margin-top:10px">'+openBtn("file",key,"pri")+dlBtn()+'</div></div>';
+    m.innerHTML=back()+'<div class="card">'+blockHtml({kind:"file",key:key,obj:f})+'<p class="sub">Files are encrypted. Download and open them inside the app.</p></div>'+getApp();
+  });
+}
+(function(){
+  var p=new URLSearchParams(location.search),path=decodeURIComponent(location.pathname),h=decodeURIComponent(location.hash.slice(1));
+  var raw=p.get("n")||p.get("note")||p.get("f")||(path.match(/\/(?:n|f)\/(.+)$/)||[])[1]||h||"";
+  var f=normFile(raw),n=normId(raw);
+  if(f)showFile(f);else if(n)showNote(n);else home();
 })();
 </script>
 </body>
