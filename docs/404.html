@@ -133,9 +133,9 @@ function wrap(p){return p.catch(function(e){if(e&&/permission|denied/i.test(Stri
 function db(path){return fbWait().then(function(f){return wrap(f.get(ROOT+"/"+path))})}
 var cache={};
 function cached(path){if(!cache[path])cache[path]=db(path).catch(function(e){return e.message==="denied"?{__denied:true}:null});return cache[path]}
-function getItem(id){return cached("items/"+encodeURIComponent(id))}
-function getFile(key){return cached("files/"+encodeURIComponent(key))}
-function getUserByName(n){return cached("usernames/"+encodeURIComponent(String(n).replace(/^@/,"").toLowerCase())).then(function(u){return u&&u.__denied?"__denied":(typeof u==="string"?u:"")})}
+function getItem(id){return cached("items/"+id)}
+function getFile(key){return cached("files/"+key)}
+function getUserByName(n){return cached("usernames/"+String(n).replace(/^@/,"").toLowerCase().replace(/[.#$\[\]\/]/g,"_")).then(function(u){return u&&u.__denied?"__denied":(typeof u==="string"?u:"")})}
 function getUser(uid){
   if(!uid)return Promise.resolve({});
   var f=["name","username","photo"];
@@ -148,11 +148,11 @@ function modeOf(c){return c==="0"?"off":(c===c.toUpperCase()?"pro":"on")}
 function syntaxOk(l){return l==="0"||LETTERS.indexOf(l.toLowerCase())>=0}
 function resolve(letter,name){
   var l=letter==="0"?"a":letter.toLowerCase(),all=l==="a";
-  if((all||l==="b")&&/^file_/.test(name))return getFile("@"+name).then(function(f){return f&&!f.__denied&&!f.del?{kind:"file",key:"@"+name,obj:f}:(f&&f.__denied?{kind:"file",key:"@"+name,locked:true}:null)});
-  if((all||l==="c")&&/^note_/.test(name))return getItem("@"+name).then(function(n){return n&&!n.__denied&&!n.del?{kind:"note",key:"@"+name,obj:n}:(n&&n.__denied?{kind:"note",key:"@"+name,locked:true}:null)});
-  if(l==="b"||l==="c")return Promise.resolve(null);
+  if((all||l==="b")&&/^file_/.test(name))return getFile("@"+name).then(function(f){return f&&!f.__denied&&!f.del?{kind:"file",key:"@"+name,obj:f}:(f&&f.__denied?{kind:"file",key:"@"+name,locked:true}:{kind:"app",key:name,name:name})});
+  if((all||l==="c")&&/^note_/.test(name))return getItem("@"+name).then(function(n){return n&&!n.__denied&&!n.del?{kind:"note",key:"@"+name,obj:n}:(n&&n.__denied?{kind:"note",key:"@"+name,locked:true}:{kind:"app",key:name,name:name})});
+  if(l==="b"||l==="c")return Promise.resolve({kind:"app",key:name,name:name});
   if(l==="e"||l==="f"||l==="g"||(all&&(/@/.test(name)||/^\+?[0-9 \-]{6,20}$/.test(name))))return Promise.resolve({kind:"app",key:name,name:name});
-  return getUserByName(name).then(function(uid){return uid==="__denied"?{kind:"user",key:name,locked:true,name:name}:(uid?getUser(uid).then(function(u){return{kind:"user",key:uid,obj:u}}):null)});
+  return getUserByName(name).then(function(uid){return uid==="__denied"?{kind:"user",key:name,locked:true,name:name}:(uid?getUser(uid).then(function(u){return{kind:"user",key:uid,obj:u}}):(all?{kind:"app",key:name,name:name}:null))});
 }
 function size(n){n=+n||0;var u=["B","KB","MB","GB"],i=0;while(n>=1024&&i<3){n/=1024;i++}return (i?n.toFixed(1):n)+" "+u[i]}
 function kindOf(f){var n=(f.name||"").toLowerCase();return /\.(apk|xapk|apks)$/.test(n)?"APK":/\.(png|jpe?g|gif|webp|bmp)$/.test(n)?"IMG":/\.(mp4|mkv|webm|mov|3gp)$/.test(n)?"VID":/\.(mp3|m4a|wav|ogg|aac|flac)$/.test(n)?"AUD":/\.(txt|json|xml|md|csv|log)$/.test(n)?"TXT":(n.split(".").pop()||"FILE").slice(0,4).toUpperCase()}
@@ -170,7 +170,7 @@ function blockHtml(r){
   if(!r.locked&&r.kind==="file"){var f=r.obj;ic=kindOf(f);t=esc(f.label||f.name||"file");s=esc(f.name||"")+" · "+size(f.size)+(f.pkg?" · "+esc(f.pkg):"")+(f.vname?" · v"+esc(f.vname):"")}
   else if(!r.locked&&r.kind==="note"){var n=r.obj;return '<div class="blk"><div class="ic">NOTE</div><div class="tx"><b>'+esc(n.title||"Untitled")+'</b><span class="sub">'+esc((n.body||"").replace(/\$[A-Za-z0]@(\S+)/g,"@$1").slice(0,90))+'</span></div><div class="acts"><a class="btn pri" href="?n='+encodeURIComponent(r.key)+'">Read</a>'+openBtn("note",r.key)+'</div></div>'}
   else if(!r.locked&&r.kind==="user"){var u=r.obj;ic=u.photo?"":"USER";t=esc(u.name||u.username);s="@"+esc(u.username||"")}
-  return '<div class="blk"><div class="ic">'+ic+'</div><div class="tx"><b>'+t+'</b><span class="sub">'+s+'</span></div><div class="acts">'+openBtn(appKind(r),r.key)+dlBtn("pri")+'</div></div>';
+  return '<div class="blk"><div class="ic">'+ic+'</div><div class="tx"><b>'+t+'</b><span class="sub">'+s+'</span></div><div class="acts">'+dlBtn("pri").replace("Download app","Download App")+openBtn(appKind(r),r.key).replace("Open app","Open App")+'</div></div>';
 }
 function renderText(text,selfId){
   var toks=[],m;TOKEN.lastIndex=0;
@@ -185,7 +185,11 @@ function renderText(text,selfId){
       if(text.charAt(last)===" ")last++;
       if(!r){out+=esc("@"+t.n);return}
       if(modeOf(t.l)==="off"){out+=esc("@"+t.n);return}
-      if(modeOf(t.l)==="pro"&&r.key!==selfId)out+="</span>"+blockHtml(r)+'<span style="white-space:pre-wrap">';
+      var needApp=r.kind==="app"||r.locked||r.kind==="file";
+      if((modeOf(t.l)==="pro"||needApp)&&r.key!==selfId){
+        if(out.slice(-1)==="\n")out=out.slice(0,-1);if(text.charAt(last)==="\n")last++;      // the block sits on its own line
+        out+="</span>"+blockHtml(r)+'<span style="white-space:pre-wrap">';
+      }
       else out+=chipHtml(r);
     });
     out+=esc(text.slice(last));
