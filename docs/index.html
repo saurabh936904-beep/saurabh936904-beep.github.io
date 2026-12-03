@@ -143,7 +143,7 @@ function getUser(uid){
 }
 
 /* ---------- mentions: $ + letter + @ + name (space before, ends at whitespace) ---------- */
-var TOKEN=/(?<!\S)\$([A-Za-z0])@(\S+)(?=\s)/g,LETTERS="abcdefg";
+var LETTERS="abcdefg";
 function modeOf(c){return c==="0"?"off":(c===c.toUpperCase()?"pro":"on")}
 function syntaxOk(l){return l==="0"||LETTERS.indexOf(l.toLowerCase())>=0}
 function resolve(letter,name){
@@ -172,31 +172,55 @@ function blockHtml(r){
   else if(!r.locked&&r.kind==="user"){var u=r.obj;ic=u.photo?"":"USER";t=esc(u.name||u.username);s="@"+esc(u.username||"")}
   return '<div class="blk"><div class="ic">'+ic+'</div><div class="tx"><b>'+t+'</b><span class="sub">'+s+'</span></div><div class="acts">'+dlBtn("pri").replace("Download app","Download App")+openBtn(appKind(r),r.key).replace("Open app","Open App")+'</div></div>';
 }
+/* ---------- color / font commands:  #a color, &a font, #0 / &0 cancel (50 colors, 50 fonts) ---------- */
+var CODES="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWX";
+var COLORS=["E53935","D81B60","8E24AA","5E35B1","3949AB","1E88E5","039BE5","00ACC1","00897B","43A047","7CB342","C0CA33","FDD835","FFB300","FB8C00","F4511E","6D4C41","757575","546E7A","000000","FFFFFF","800000","DC143C","FF7F50","FA8072","FFD700","000080","4169E1","87CEEB","40E0D0","3EB489","808000","228B22","B57EDC","EE82EE","FF00FF","FF007F","FFDAB9","D2B48C","D2691E","C0C0C0","36454F","708090","4682B4","00FFFF","FFF44F","50C878","E0115F","0F52BA","8E4585"];
+var FAM=[["sans-serif",400],["sans-serif",300],["sans-serif",200],["'Arial Narrow','Roboto Condensed',sans-serif",400],["sans-serif",500],["sans-serif",900],["serif",400],["monospace",400],["cursive",400],["'Comic Sans MS',casual,cursive",400]];
+var ANY=/(?<!\S)(?:\$([A-Za-z0])@(\S+)|([#&])([A-Za-z0])(?:(?!\3)([#&])([A-Za-z0]))?)(?=\s)/g;
+function styOk(c){return c==="0"||CODES.indexOf(c)>=0}
+function styCss(st){
+  var c="";
+  if(st.color)c+="color:#"+st.color+";"+(st.color==="FFFFFF"||st.color==="FFF44F"||st.color==="00FFFF"||st.color==="FFDAB9"?"background:#555;border-radius:4px;padding:0 2px;":"");
+  if(st.font>=0){var f=FAM[st.font%10],look=Math.floor(st.font/10);c+="font-family:"+f[0]+";font-weight:"+(look===1||look===3?700:f[1])+";";if(look===2||look===3)c+="font-style:italic;";if(look===4)c+="text-decoration:underline;"}
+  return c;
+}
+function setSty(st,kind,code){if(kind==="#")st.color=code==="0"?"":COLORS[CODES.indexOf(code)];else st.font=code==="0"?-1:CODES.indexOf(code)}
+/* turns a text with mentions and style commands into HTML:
+   wrong command -> normal text | found: On = chip, Premium = block | not found -> "$a" vanishes | 0 -> @name | a valid command also removes the space before and after it */
 function renderText(text,selfId){
-  var toks=[],m;TOKEN.lastIndex=0;
-  while((m=TOKEN.exec(text)))toks.push({s:m.index,e:m.index+m[0].length,l:m[1],n:m[2],raw:m[0]});
-  return Promise.all(toks.map(function(t){return syntaxOk(t.l)?resolve(t.l,t.n):Promise.resolve(undefined)})).then(function(res){
-    var out="",last=0;
+  var toks=[],m;ANY.lastIndex=0;
+  while((m=ANY.exec(text))){
+    if(m[1]!==undefined)toks.push({s:m.index,e:m.index+m[0].length,l:m[1],n:m[2],raw:m[0]});
+    else toks.push({s:m.index,e:m.index+m[0].length,sty:[[m[3],m[4]]].concat(m[5]?[[m[5],m[6]]]:[]),raw:m[0]});
+  }
+  return Promise.all(toks.map(function(t){return t.sty?Promise.resolve(null):(syntaxOk(t.l)?resolve(t.l,t.n):Promise.resolve(undefined))})).then(function(res){
+    var out="",cur="",last=0,st={color:"",font:-1};
+    function flush(){if(cur){var c=styCss(st);out+=c?'<span style="'+c+'">'+esc(cur)+'</span>':esc(cur);cur=""}}
+    function trimSp(){if(cur.slice(-1)===" ")cur=cur.slice(0,-1)}
     toks.forEach(function(t,i){
-      out+=esc(text.slice(last,t.s));last=t.e;
-      var r=res[i];
-      if(r===undefined){out+=esc(t.raw);return}
-      if(out.slice(-1)===" ")out=out.slice(0,-1);          // valid command: the space before and after it disappear
-      if(text.charAt(last)===" ")last++;
-      if(!r){out+=esc("@"+t.n);return}
-      if(modeOf(t.l)==="off"){out+=esc("@"+t.n);return}
-      var needApp=r.kind==="app"||r.locked||r.kind==="file";
-      if((modeOf(t.l)==="pro"||needApp)&&r.key!==selfId){
-        if(out.slice(-1)==="\n")out=out.slice(0,-1);if(text.charAt(last)==="\n")last++;      // the block sits on its own line
-        out+="</span>"+blockHtml(r)+'<span style="white-space:pre-wrap">';
+      cur+=text.slice(last,t.s);last=t.e;
+      if(t.sty){
+        if(!t.sty.every(function(x){return styOk(x[1])})){cur+=t.raw;return}      // wrong code: normal text
+        trimSp();if(text.charAt(last)===" ")last++;
+        flush();t.sty.forEach(function(x){setSty(st,x[0],x[1])});return;
       }
-      else out+=chipHtml(r);
+      var r=res[i];
+      if(r===undefined){cur+=t.raw;return}
+      trimSp();if(text.charAt(last)===" ")last++;                          // valid command: the space before and after it disappear
+      if(!r){cur+="@"+t.n;return}
+      if(modeOf(t.l)==="off"){cur+="@"+t.n;return}
+      var needApp=r.kind==="app"||r.locked||r.kind==="file";
+      flush();
+      if((modeOf(t.l)==="pro"||needApp)&&r.key!==selfId){
+        out=out.replace(/\n$/,"");if(text.charAt(last)==="\n")last++;     // the block sits on its own line
+        out+="</span>"+blockHtml(r)+'<span style="white-space:pre-wrap">';
+      }else out+=chipHtml(r);
     });
-    out+=esc(text.slice(last));
+    cur+=text.slice(last);flush();
     return '<span style="white-space:pre-wrap">'+out+"</span>";
   });
 }
-function plainText(t){return String(t||"").replace(/\$[A-Za-z0]@(\S+)/g,"@$1").replace(/\s+/g," ").trim()}
+function plainText(t){return String(t||"").replace(/(?<!\S)[#&][A-Za-z0](?:[#&][A-Za-z0])?(?=\s)/g,"").replace(/\$[A-Za-z0]@(\S+)/g,"@$1").replace(/\s+/g," ").trim()}
 
 /* ---------- cards ---------- */
 function cardOf(it){var c=it.card;return(c==="silver"||c==="gold"||c==="diamond")?c:(it.gold===true?"gold":"none")}
