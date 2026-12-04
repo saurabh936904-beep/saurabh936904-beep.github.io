@@ -43,6 +43,14 @@ a.item{display:block;color:inherit;text-decoration:none;transition:transform .15
 .metal.silver{background:linear-gradient(135deg,#fff,#c9d0da 20%,#f3f5f8 40%,#aeb6c3 60%,#eff2f6 80%,#c0c7d2);box-shadow:0 0 0 2px #8c95a3 inset}
 .metal.gold{background:linear-gradient(135deg,#fff1a0,#e9b93a 20%,#ffe27a 40%,#c8901a 60%,#ffe9a0 80%,#d9a52b);box-shadow:0 0 0 2px #b07c10 inset}
 .metal.diamond{background:linear-gradient(135deg,#d9faff,#7fdbf5 20%,#e6f8ff 40%,#4fb6e8 60%,#cde9ff 80%,#8ec9f2);box-shadow:0 0 0 2px #3aa0d8 inset,0 0 26px rgba(79,182,232,.55)}
+.metal.heroic{background:linear-gradient(135deg,#fff,#d3d8e0 20%,#f3f5f8 40%,#e9a9b2 60%,#f4b8bf 80%,#e0707f);box-shadow:0 0 0 2px #b3243a inset}
+.metal.heroicp{background:linear-gradient(135deg,#fff1a0,#efb93a 20%,#ffdc7a 40%,#f08a2a 60%,#ffd18a 80%,#f0903a);box-shadow:0 0 0 2px #c2410c inset,0 0 18px rgba(240,138,42,.5)}
+.metal.heroicpp{background:linear-gradient(135deg,#e3fdff,#6ee7f5 20%,#c4f6fb 40%,#2cc4d8 60%,#b5f3fa 80%,#3fd0e2);box-shadow:0 0 0 2px #0e8fa3 inset,0 0 26px rgba(34,211,238,.6)}
+.metal.heroicp::before{animation-duration:3s;opacity:.7}.metal.heroicpp::before{animation-duration:2.4s;opacity:.95}
+.metal.heroic .panel{background:#fceef0;color:#3a0a14}.metal.heroicp .panel{background:#fff3dc;color:#3a1b00}.metal.heroicpp .panel{background:#e6fbfc;color:#032b33}
+.metal.silver .panel,.metal.gold .panel,.metal.diamond .panel{color:#1b1f2a}
+:root[data-theme=dark] .metal.heroic .panel{background:#3a2328;color:#fde8eb}:root[data-theme=dark] .metal.heroicp .panel{background:#3c2a12;color:#ffefd2}:root[data-theme=dark] .metal.heroicpp .panel{background:#0e3a40;color:#d9fbff}
+.pill.heroic{background:linear-gradient(135deg,#fff,#e0707f);border-color:#b3243a}.pill.heroicp{background:linear-gradient(135deg,#fff1a0,#f08a2a);border-color:#c2410c}.pill.heroicpp{background:linear-gradient(135deg,#e3fdff,#2cc4d8);border-color:#0e8fa3}
 .metal::before{background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.95) 50%,transparent 65%);background-size:300% 100%;background-position:150% 0;animation:sweep 4.2s linear infinite;opacity:.35}
 .metal.gold::before{animation-duration:3.4s;opacity:.65}
 .metal.diamond::before{animation-duration:2.6s;opacity:.95}
@@ -176,25 +184,26 @@ function blockHtml(r){
 var CODES="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWX";
 var COLORS=["E53935","D81B60","8E24AA","5E35B1","3949AB","1E88E5","039BE5","00ACC1","00897B","43A047","7CB342","C0CA33","FDD835","FFB300","FB8C00","F4511E","6D4C41","757575","546E7A","000000","FFFFFF","800000","DC143C","FF7F50","FA8072","FFD700","000080","4169E1","87CEEB","40E0D0","3EB489","808000","228B22","B57EDC","EE82EE","FF00FF","FF007F","FFDAB9","D2B48C","D2691E","C0C0C0","36454F","708090","4682B4","00FFFF","FFF44F","50C878","E0115F","0F52BA","8E4585"];
 var FAM=[["sans-serif",400],["sans-serif",300],["sans-serif",200],["'Arial Narrow','Roboto Condensed',sans-serif",400],["sans-serif",500],["sans-serif",900],["serif",400],["monospace",400],["cursive",400],["'Comic Sans MS',casual,cursive",400]];
-var ANY=/(?<!\S)(?:\$([A-Za-z0])@(\S+)|([#&])([A-Za-z0])(?:(?!\3)([#&])([A-Za-z0]))?)(?=\s)/g;
+var ANY=/(?<!\S)(?:\$([A-Za-z0])@(\S+)|#([aAb])&([A-Za-z0]))(?=\s)/g;
 function styOk(c){return c==="0"||CODES.indexOf(c)>=0}
 function styCss(st){
   var c="";
-  if(st.color)c+="color:#"+st.color+";"+(st.color==="FFFFFF"||st.color==="FFF44F"||st.color==="00FFFF"||st.color==="FFDAB9"?"background:#555;border-radius:4px;padding:0 2px;":"");
+  if(st.bg)c+="background:#"+st.bg+";border-radius:3px;";
+  if(st.color)c+="color:#"+st.color+";"+(!st.bg&&(st.color==="FFFFFF"||st.color==="FFF44F"||st.color==="00FFFF"||st.color==="FFDAB9")?"background:#555;border-radius:4px;padding:0 2px;":"");
   if(st.font>=0){var f=FAM[st.font%10],look=Math.floor(st.font/10);c+="font-family:"+f[0]+";font-weight:"+(look===1||look===3?700:f[1])+";";if(look===2||look===3)c+="font-style:italic;";if(look===4)c+="text-decoration:underline;"}
   return c;
 }
-function setSty(st,kind,code){if(kind==="#")st.color=code==="0"?"":COLORS[CODES.indexOf(code)];else st.font=code==="0"?-1:CODES.indexOf(code)}
+function setSty(st,kind,code){if(kind==="a")st.color=code==="0"?"":COLORS[CODES.indexOf(code)];else if(kind==="A")st.bg=code==="0"?"":COLORS[CODES.indexOf(code)];else st.font=code==="0"?-1:CODES.indexOf(code)}
 /* turns a text with mentions and style commands into HTML:
    wrong command -> normal text | found: On = chip, Premium = block | not found -> "$a" vanishes | 0 -> @name | a valid command also removes the space before and after it */
 function renderText(text,selfId){
   var toks=[],m;ANY.lastIndex=0;
   while((m=ANY.exec(text))){
     if(m[1]!==undefined)toks.push({s:m.index,e:m.index+m[0].length,l:m[1],n:m[2],raw:m[0]});
-    else toks.push({s:m.index,e:m.index+m[0].length,sty:[[m[3],m[4]]].concat(m[5]?[[m[5],m[6]]]:[]),raw:m[0]});
+    else toks.push({s:m.index,e:m.index+m[0].length,sty:[[m[3],m[4]]],raw:m[0]});
   }
   return Promise.all(toks.map(function(t){return t.sty?Promise.resolve(null):(syntaxOk(t.l)?resolve(t.l,t.n):Promise.resolve(undefined))})).then(function(res){
-    var out="",cur="",last=0,st={color:"",font:-1};
+    var out="",cur="",last=0,st={color:"",bg:"",font:-1};
     function flush(){if(cur){var c=styCss(st);out+=c?'<span style="'+c+'">'+esc(cur)+'</span>':esc(cur);cur=""}}
     function trimSp(){if(cur.slice(-1)===" ")cur=cur.slice(0,-1)}
     toks.forEach(function(t,i){
@@ -220,16 +229,21 @@ function renderText(text,selfId){
     return '<span style="white-space:pre-wrap">'+out+"</span>";
   });
 }
-function plainText(t){return String(t||"").replace(/(?<!\S)[#&][A-Za-z0](?:[#&][A-Za-z0])?(?=\s)/g,"").replace(/\$[A-Za-z0]@(\S+)/g,"@$1").replace(/\s+/g," ").trim()}
+function plainText(t){return String(t||"").replace(/(?<!\S)#[aAb]&[A-Za-z0](?=\s)/g,"").replace(/\$[A-Za-z0]@(\S+)/g,"@$1").replace(/\s+/g," ").trim()}
 
 /* ---------- cards ---------- */
-function cardOf(it){var c=it.card;return(c==="silver"||c==="gold"||c==="diamond")?c:(it.gold===true?"gold":"none")}
+var HPP="";
+function loadHpp(){return cached("meta/hpp/note").then(function(v){HPP=typeof v==="string"?v:""}).catch(function(){})}
+function isLive(it){var n=Date.now();return(!it.pub||n>=it.pub)&&(!it.exp||n<it.exp)}
+function linkPub(it){return !it.olink||it.olink==="public"}
+var CARD_LABEL={silver:"Silver",gold:"Gold",diamond:"Diamond",heroic:"Heroic",heroicp:"Heroic+",heroicpp:"Heroic++"};
+function cardOf(it,id){var c=it.card;if(c==="heroicpp")return(id&&id===HPP)?c:"none";return(c==="silver"||c==="gold"||c==="diamond"||c==="heroic"||c==="heroicp")?c:(it.gold===true?"gold":"none")}
 function sparks(){var h="";[[10,18],[84,12],[28,86],[72,78],[50,30],[92,84],[6,70],[60,10]].forEach(function(p,i){h+='<i class="spark" style="left:'+p[0]+'%;top:'+p[1]+'%;animation-delay:'+(i*.37)+'s"></i>'});return h}
-function pill(c){return c==="none"?"":'<span class="pill '+c+'">'+c[0].toUpperCase()+c.slice(1)+'</span>'}
+function pill(c){return c==="none"?"":'<span class="pill '+c+'">'+CARD_LABEL[c]+'</span>'}
 function framed(c,inner,tag,href){
   var o=href?'<a class="item" href="'+href+'">':'',e=href?'</a>':'';
   if(c==="none")return o+'<div class="plain">'+inner+'</div>'+e;
-  return o+'<div class="metal '+c+'">'+(c==="silver"?"":sparks())+inner+'</div>'+e;
+  return o+'<div class="metal '+c+'">'+(c==="silver"||c==="heroic"?"":sparks())+inner+'</div>'+e;
 }
 
 /* ---------- pages ---------- */
@@ -247,13 +261,13 @@ function home(){
   var m=$("#main");document.title="Note Save - Public notes";
   m.innerHTML='<div class="hero"><h1>Public notes</h1><p>Read notes shared with everyone. Open a link or browse below.</p></div>'+
    '<form class="search" id="f"><input id="q" placeholder="Paste a note link or id (note_AB12CD)" autocomplete="off"><button class="pri" type="submit">Open</button></form>'+
-   '<div class="filters" id="flt">'+[["all","All"],["silver","Silver"],["gold","Gold"],["diamond","Diamond"],["none","Normal"]].map(function(x){return '<button data-c="'+x[0]+'"'+(filter===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join("")+'</div>'+
+   '<div class="filters" id="flt">'+[["all","All"],["silver","Silver"],["gold","Gold"],["heroic","Heroic"],["heroicp","Heroic+"],["heroicpp","Heroic++"],["diamond","Diamond"],["none","Normal"]].map(function(x){return '<button data-c="'+x[0]+'"'+(filter===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join("")+'</div>'+
    '<div id="lst"><div class="card sub">Loading...</div></div>'+getApp();
   $("#f").onsubmit=function(e){e.preventDefault();var n=normId($("#q").value);if(n)location.search="?n="+encodeURIComponent(n);else toast("That is not a note id")};
   $("#flt").onclick=function(e){var c=e.target.dataset.c;if(!c)return;filter=c;[].forEach.call($("#flt").children,function(b){b.classList.toggle("on",b.dataset.c===c)});$("#lst").innerHTML=listHtml()};
-  fbWait().then(function(f){return wrap(f.publicList(ROOT+"/items"))}).then(function(v){
-    notes=[];Object.keys(v||{}).forEach(function(k){var it=v[k];if(it&&!it.del&&it.vis==="public"&&it.list==="public")notes.push({id:k,title:it.title,body:it.body,ts:it.ts,c:cardOf(it)})});
-    var rank={diamond:0,gold:1,silver:2,none:3};
+  loadHpp().then(function(){return fbWait()}).then(function(f){return wrap(f.publicList(ROOT+"/items"))}).then(function(v){
+    notes=[];Object.keys(v||{}).forEach(function(k){var it=v[k];if(it&&!it.del&&it.vis==="public"&&it.list==="public"&&isLive(it)&&linkPub(it))notes.push({id:k,title:it.title,body:it.body,ts:it.ts,c:cardOf(it,k)})});
+    var rank={diamond:0,heroicpp:0,heroicp:1,gold:1,heroic:2,silver:2,none:3};
     notes.sort(function(a,b){return (b.ts||0)-(a.ts||0)});
     $("#lst").innerHTML=listHtml();
   }).catch(function(e){$("#lst").innerHTML='<div class="card"><b>Could not load the list</b><p class="sub">'+esc(e&&e.message==="denied"?"Permission denied: publish the new firebase_rules.json and enable Anonymous sign-in.":(e&&(e.code||e.message))||"Unknown error")+'</p></div>'});
@@ -267,11 +281,12 @@ function normFile(s){var m=String(s||"").match(/@?file_([A-Z0-9]{6})/i);return m
 function back(){return '<p class="noprint" style="margin:18px 0 0"><a class="btn" href="./">&larr; All notes</a></p>'}
 function showNote(id){
   var m=$("#main");m.innerHTML=back()+'<div class="card sub">Loading...</div>';
-  getItem(id).then(function(it){
+  loadHpp().then(function(){return getItem(id)}).then(function(it){
+    if(it&&!it.__denied&&it.vis&&(!isLive(it)||!linkPub(it)))it={__denied:true};
     if(it&&it.__denied||it&&it.vis&&it.vis!=="public")return m.innerHTML=back()+'<div class="card"><b>This note is not public</b><p class="sub">Only public notes can be read here. Open it in the app.</p><div class="row">'+openBtn("note",id,"pri")+dlBtn()+'</div></div>';
     if(!it||it.del)return m.innerHTML=back()+'<div class="card"><b>Note not found</b><p class="sub">'+esc(id)+'</p></div>'+getApp();
     return Promise.all([getUser(it.owner),renderText(it.body||"",id)]).then(function(v){
-      var u=v[0],c=cardOf(it),link=SITE+"/?n="+encodeURIComponent(id);
+      var u=v[0],c=cardOf(it,id),link=SITE+"/?n="+encodeURIComponent(id);
       var head='<div class="row" style="margin-bottom:10px">'+(u.photo?'<img class="av" src="'+esc(u.photo)+'" alt="">':'<div class="av"></div>')+'<div style="flex:1"><b>'+esc(u.name||u.username||"Note Save user")+'</b><div class="sub">'+(u.username?"@"+esc(u.username)+" · ":"")+(it.ts?new Date(it.ts).toLocaleString():"")+'</div></div>'+pill(c)+'</div>';
       var inner='<div class="panel">'+head+'<h2 class="t">'+esc(it.title||"Untitled")+'</h2><div class="body">'+v[1]+'</div></div>';
       m.innerHTML=back()+framed(c,inner)+'<div class="row noprint"><button class="pri" id="cp">Copy link</button><button id="sh">Share</button>'+openBtn("note",id)+'</div>'+getApp();
