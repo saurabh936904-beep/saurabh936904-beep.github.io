@@ -181,16 +181,16 @@ function blockHtml(r){
   return '<div class="blk"><div class="ic">'+ic+'</div><div class="tx"><b>'+t+'</b><span class="sub">'+s+'</span></div><div class="acts">'+dlBtn("pri").replace("Download app","Download App")+openBtn(appKind(r),r.key).replace("Open app","Open App")+'</div></div>';
 }
 /* ---------- color / font commands:  #a color, &a font, #0 / &0 cancel (50 colors, 50 fonts) ---------- */
-var CODES="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWX";
-var COLORS=["E53935","D81B60","8E24AA","5E35B1","3949AB","1E88E5","039BE5","00ACC1","00897B","43A047","7CB342","C0CA33","FDD835","FFB300","FB8C00","F4511E","6D4C41","757575","546E7A","000000","FFFFFF","800000","DC143C","FF7F50","FA8072","FFD700","000080","4169E1","87CEEB","40E0D0","3EB489","808000","228B22","B57EDC","EE82EE","FF00FF","FF007F","FFDAB9","D2B48C","D2691E","C0C0C0","36454F","708090","4682B4","00FFFF","FFF44F","50C878","E0115F","0F52BA","8E4585"];
+var CODES="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+var COLORS=["E53935","D81B60","8E24AA","5E35B1","3949AB","1E88E5","039BE5","00ACC1","00897B","43A047","7CB342","C0CA33","FDD835","FFB300","FB8C00","F4511E","6D4C41","757575","546E7A","000000","FFFFFF","800000","DC143C","FF7F50","FA8072","FFD700","000080","4169E1","87CEEB","40E0D0","3EB489","808000","228B22","B57EDC","EE82EE","FF00FF","FF007F","FFDAB9","D2B48C","D2691E","C0C0C0","36454F","708090","4682B4","00FFFF","FFF44F","50C878","E0115F","0F52BA","8E4585","0047AB","CD7F32"];
 var FAM=[["sans-serif",400],["sans-serif",300],["sans-serif",200],["'Arial Narrow','Roboto Condensed',sans-serif",400],["sans-serif",500],["sans-serif",900],["serif",400],["monospace",400],["cursive",400],["'Comic Sans MS',casual,cursive",400]];
-var ANY=/(?<!\S)(?:\$([A-Za-z0])@(\S+)|#([aAb0])&([A-Za-z0]))(?=\s)/g;
+var ANY=/(?<![^ ])(?:\$([A-Za-z0])@(\S+)|#([aAb0])&([A-Za-z0]))(?= )/g;
 function styOk(c){return c==="0"||CODES.indexOf(c)>=0}
 function styCss(st){
   var c="";
   if(st.bg)c+="background:#"+st.bg+";border-radius:3px;";
   if(st.color)c+="color:#"+st.color+";"+(!st.bg&&(st.color==="FFFFFF"||st.color==="FFF44F"||st.color==="00FFFF"||st.color==="FFDAB9")?"background:#555;border-radius:4px;padding:0 2px;":"");
-  if(st.font>=0){var f=FAM[st.font%10],look=Math.floor(st.font/10);c+="font-family:"+f[0]+";font-weight:"+(look===1||look===3?700:f[1])+";";if(look===2||look===3)c+="font-style:italic;";if(look===4)c+="text-decoration:underline;"}
+  if(st.font>=50){c+=st.font===50?"font-family:ui-monospace,'Courier New',monospace;":"font-variant:small-caps;"}else if(st.font>=0){var f=FAM[st.font%10],look=Math.floor(st.font/10);c+="font-family:"+f[0]+";font-weight:"+(look===1||look===3?700:f[1])+";";if(look===2||look===3)c+="font-style:italic;";if(look===4)c+="text-decoration:underline;"}
   return c;
 }
 function setSty(st,kind,code){if(kind==="a")st.color=code==="0"?"":COLORS[CODES.indexOf(code)];else if(kind==="A")st.bg=code==="0"?"":COLORS[CODES.indexOf(code)];else st.font=code==="0"?-1:CODES.indexOf(code)}
@@ -230,7 +230,7 @@ function renderText(text,selfId){
     return '<span style="white-space:pre-wrap">'+out+"</span>";
   });
 }
-function plainText(t){return String(t||"").replace(/(?<!\S)#0&([A-Za-z0])(?=\s)/g,"&$1").replace(/(?<!\S)#[aAb]&[A-Za-z0](?=\s)/g,"").replace(/\$[A-Za-z0]@(\S+)/g,"@$1").replace(/\s+/g," ").trim()}
+function plainText(t){return String(t||"").replace(/(?<![^ ])#0&([A-Za-z0])(?= )/g,"&$1").replace(/(?<![^ ])#[aAb]&[A-Za-z0](?= )/g,"").replace(/\$[A-Za-z0]@(\S+)/g,"@$1").replace(/\s+/g," ").trim()}
 
 /* ---------- cards ---------- */
 var HPP="";
